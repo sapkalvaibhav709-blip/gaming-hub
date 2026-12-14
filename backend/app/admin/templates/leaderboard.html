@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Leaderboard - GameHub Admin</title>
+
+    <link rel="stylesheet"
+          href="/admin/static/admin.css">
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🎮 GameHub
+        </div>
+
+        <nav>
+
+            <a href="/admin/">📊 Dashboard</a>
+
+            <a href="/admin/games">🎮 Games</a>
+
+            <a href="/admin/players">👥 Players</a>
+
+            <a href="/admin/scores">📈 Scores</a>
+
+            <a href="/admin/leaderboard"
+               class="active">
+                🏆 Leaderboard
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="content">
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Leaderboard</h1>
+
+                <p>
+                    Top GameHub players
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <section class="panel">
+
+            <h2>🏆 Top Players</h2>
+
+            <br>
+
+            <table style="width:100%; border-collapse:collapse;">
+
+                <thead>
+
+                    <tr>
+
+                        <th style="text-align:left;padding:12px;">
+                            Rank
+                        </th>
+
+                        <th style="text-align:left;padding:12px;">
+                            Player
+                        </th>
+
+                        <th style="text-align:left;padding:12px;">
+                            Game
+                        </th>
+
+                        <th style="text-align:left;padding:12px;">
+                            Score
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for player, score, game in leaderboard %}
+
+                    <tr>
+
+                        <td style="padding:12px;">
+                            🏆 {{ loop.index }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ player }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ game }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ score }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

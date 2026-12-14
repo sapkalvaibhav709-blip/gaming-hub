@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Games - GameHub Admin</title>
+    <link rel="stylesheet" href="/admin/static/admin.css">
+
+    <style>
+        .add-game-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .add-game-form input,
+        .add-game-form textarea,
+        .add-game-form select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border 0.2s;
+            background: white;
+        }
+
+        .add-game-form input:focus,
+        .add-game-form textarea:focus,
+        .add-game-form select:focus {
+            border-color: #6366f1;
+        }
+
+        .add-game-form textarea {
+            grid-column: 1 / -1;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-full { grid-column: 1 / -1; }
+
+        .platform-section {
+            grid-column: 1 / -1;
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .platform-section.visible {
+            display: grid;
+        }
+
+        .platform-label {
+            grid-column: 1 / -1;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6366f1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #eef2ff;
+            border-radius: 8px;
+        }
+
+        .btn-add {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover { background: #4f46e5; }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover { background: #fca5a5; }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead tr { border-bottom: 2px solid #f1f5f9; }
+
+        th {
+            text-align: left;
+            padding: 12px 14px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover { background: #f8fafc; }
+
+        td {
+            padding: 13px 14px;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .game-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #e5e7eb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef2ff;
+            color: #6366f1;
+        }
+
+        .badge-mobile {
+            background: #ecfdf5;
+            color: #059669;
+        }
+
+        .store-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .store-links a {
+            font-size: 12px;
+            color: #6366f1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .store-links a:hover { text-decoration: underline; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        /* EDIT MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 560px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+
+        .modal h3 {
+            margin: 0 0 20px;
+            font-size: 20px;
+        }
+
+        .modal-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .modal-form input,
+        .modal-form select,
+        .modal-form textarea {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .modal-form input:focus,
+        .modal-form select:focus { border-color: #6366f1; }
+
+        .modal-form .mfull { grid-column: 1 / -1; }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-edit {
+            background: #e0e7ff;
+            color: #4338ca;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-edit:hover { background: #c7d2fe; }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #64748b;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save:hover { background: #4f46e5; }
+    </style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">🎮 GameHub</div>
+        <nav>
+            <a href="/admin/">📊 Dashboard</a>
+            <a href="/admin/games" class="active">🎮 Games</a>
+            <a href="/admin/players">👥 Players</a>
+            <a href="/admin/scores">📈 Scores</a>
+            <a href="/admin/leaderboard">🏆 Leaderboard</a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <div>
+                <h1>Games</h1>
+                <p>Manage GameHub games</p>
+            </div>
+            <div class="admin-user">
+                🎮 {{ games | length }} game{{ 's' if games | length != 1 else '' }}
+            </div>
+        </header>
+
+        <!-- ADD GAME FORM -->
+        <section class="panel" style="margin-bottom:28px;">
+
+            <h2>Add New Game</h2>
+
+            <form method="POST" action="/admin/games/add" class="add-game-form">
+
+                <input name="title" placeholder="Game title *" required />
+
+                <input name="genre" placeholder="Genre (e.g. Action, RPG, Puzzle)" />
+
+                <!-- Platform selector -->
+                <select name="platform" id="platformSelect" onchange="togglePlatformFields()">
+                    <option value="">Select Platform</option>
+                    <option value="PC">💻 PC</option>
+                    <option value="Mobile">📱 Mobile (Android + iOS)</option>
+                    <option value="Android">🤖 Android only</option>
+                    <option value="iOS">🍎 iOS only</option>
+                    <option value="Console">🎮 Console</option>
+                    <option value="Web">🌐 Web Browser</option>
+                    <option value="Cross-Platform">🔀 Cross-Platform</option>
+                </select>
+
+                <input
+                    name="rating"
+                    type="number"
+                    min="0" max="5" step="0.1"
+                    placeholder="Rating (0–5)"
+                    value="0"
+                />
+
+                <input
+                    name="image_url"
+                    placeholder="Image URL"
+                    style="grid-column:1/-1"
+                />
+
+                <!-- PC / Web / Console download link -->
+                <div id="pcSection" class="form-full">
+                    <input
+                        name="game_url"
+                        placeholder="Game / Download URL (Steam, Epic, itch.io…)"
+                        style="width:100%;padding:10px 14px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;outline:none;"
+                    />
+                </div>
+
+                <!-- Mobile store links (shown when Mobile / Android / iOS selected) -->
+                <div id="mobileSection" class="platform-section">
+                    <div class="platform-label" style="grid-column:1/-1">
+                        📱 Mobile Store Links
+                    </div>
+                    <input
+                        name="android_url"
+                        placeholder="🤖 Google Play Store URL"
+                    />
+                    <input
+                        name="ios_url"
+                        placeholder="🍎 Apple App Store URL"
+                    />
+                </div>
+
+                <textarea
+                    name="description"
+                    placeholder="Description (optional)"
+                ></textarea>
+
+                <div class="form-full">
+                    <button type="submit" class="btn-add">➕ Add Game</button>
+                </div>
+
+            </form>
+        </section>
+
+        <!-- GAMES TABLE -->
+        <section class="panel">
+
+            <h2>All Games</h2><br>
+
+            {% if games %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Cover</th>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Platform</th>
+                        <th>Rating</th>
+                        <th>Links</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for game in games %}
+                    <tr>
+                        <td>{{ game.id }}</td>
+                        <td>
+                            <img
+                                class="game-thumb"
+                                src="{{ game.image_url or 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=80&h=80&fit=crop' }}"
+                                alt="{{ game.title }}"
+                            />
+                        </td>
+                        <td><strong>{{ game.title }}</strong></td>
+                        <td>
+                            {% if game.genre %}
+                            <span class="badge">{{ game.genre }}</span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>
+                            {% if game.platform %}
+                            <span class="badge {% if 'Mobile' in game.platform or 'Android' in game.platform or 'iOS' in game.platform %}badge-mobile{% endif %}">
+                                {% if 'Mobile' in game.platform or 'Android' in game.platform %}🤖{% endif %}
+                                {% if 'iOS' in game.platform %}🍎{% endif %}
+                                {% if game.platform == 'PC' %}💻{% endif %}
+                                {% if game.platform == 'Web' %}🌐{% endif %}
+                                {% if game.platform == 'Console' %}🎮{% endif %}
+                                {{ game.platform }}
+                            </span>
+                            {% else %}—{% endif %}
+                        </td>
+                        <td>⭐ {{ game.rating or 0 }}</td>
+                        <td>
+                            <div class="store-links">
+                                {% if game.game_url %}
+                                <a href="{{ game.game_url }}" target="_blank">🔗 PC/Web</a>
+                                {% endif %}
+                                {% if game.android_url %}
+                                <a href="{{ game.android_url }}" target="_blank">🤖 Play Store</a>
+                                {% endif %}
+                                {% if game.ios_url %}
+                                <a href="{{ game.ios_url }}" target="_blank">🍎 App Store</a>
+                                {% endif %}
+                                {% if not game.game_url and not game.android_url and not game.ios_url %}
+                                <span style="color:#94a3b8">—</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button
+                                    type="button"
+                                    class="btn-edit"
+                                    onclick="openEdit(
+                                        {{ game.id }},
+                                        '{{ game.title | replace("'", "\\'") }}',
+                                        '{{ game.genre or "" }}',
+                                        '{{ game.platform or "" }}',
+                                        '{{ game.rating or 0 }}',
+                                        '{{ game.image_url or "" }}',
+                                        '{{ game.game_url or "" }}',
+                                        '{{ game.android_url or "" }}',
+                                        '{{ game.ios_url or "" }}'
+                                    )"
+                                >✏️ Edit</button>
+                                <form
+                                    method="POST"
+                                    action="/admin/games/delete/{{ game.id }}"
+                                    onsubmit="return confirm('Delete {{ game.title }}?')"
+                                >
+                                    <button type="submit" class="btn-delete">🗑 Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <p>🎮 No games yet. Add your first game above!</p>
+            </div>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h3>✏️ Edit Game</h3>
+        <form method="POST" id="editForm" class="modal-form">
+
+            <input name="title" id="eTitle" placeholder="Title *" required class="mfull" style="grid-column:1/-1" />
+
+            <input name="genre" id="eGenre" placeholder="Genre" />
+
+            <select name="platform" id="ePlatform" onchange="toggleEditPlatform()">
+                <option value="">Select Platform</option>
+                <option value="PC">💻 PC</option>
+                <option value="Mobile">📱 Mobile</option>
+                <option value="Android">🤖 Android only</option>
+                <option value="iOS">🍎 iOS only</option>
+                <option value="Console">🎮 Console</option>
+                <option value="Web">🌐 Web</option>
+                <option value="Cross-Platform">🔀 Cross-Platform</option>
+            </select>
+
+            <input name="rating" id="eRating" type="number" min="0" max="5" step="0.1" placeholder="Rating" />
+
+            <input name="image_url" id="eImageUrl" placeholder="Image URL" class="mfull" style="grid-column:1/-1" />
+
+            <div id="ePcSection" class="mfull" style="grid-column:1/-1">
+                <input name="game_url" id="eGameUrl" placeholder="Download / Game URL"
+                    style="width:100%;padding:10px 13px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;outline:none;" />
+            </div>
+
+            <div id="eMobileSection" class="mfull" style="grid-column:1/-1;display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div style="grid-column:1/-1;font-size:13px;font-weight:600;color:#6366f1;padding:8px 12px;background:#eef2ff;border-radius:8px;">
+                        📱 Mobile Store Links
+                    </div>
+                    <input name="android_url" id="eAndroidUrl" placeholder="🤖 Google Play Store URL"
+                        style="padding:10px 13px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;outline:none;" />
+                    <input name="ios_url" id="eIosUrl" placeholder="🍎 Apple App Store URL"
+                        style="padding:10px 13px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;outline:none;" />
+                </div>
+            </div>
+
+            <div class="modal-actions mfull" style="grid-column:1/-1">
+                <button type="button" class="btn-cancel" onclick="closeEdit()">Cancel</button>
+                <button type="submit" class="btn-save">💾 Save Changes</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePlatformFields() {
+    const platform = document.getElementById('platformSelect').value;
+    const mobile = ['Mobile', 'Android', 'iOS'];
+    const mobileSection = document.getElementById('mobileSection');
+    const pcSection = document.getElementById('pcSection');
+    if (mobile.includes(platform)) {
+        mobileSection.classList.add('visible');
+        pcSection.style.display = 'none';
+    } else {
+        mobileSection.classList.remove('visible');
+        pcSection.style.display = 'block';
+    }
+    if (platform === 'Cross-Platform') {
+        mobileSection.classList.add('visible');
+        pcSection.style.display = 'block';
+    }
+}
+
+function toggleEditPlatform() {
+    const platform = document.getElementById('ePlatform').value;
+    const mobile = ['Mobile', 'Android', 'iOS'];
+    const eMobile = document.getElementById('eMobileSection');
+    const ePc = document.getElementById('ePcSection');
+    if (mobile.includes(platform)) {
+        eMobile.style.display = 'block';
+        ePc.style.display = 'none';
+    } else {
+        eMobile.style.display = 'none';
+        ePc.style.display = 'block';
+    }
+    if (platform === 'Cross-Platform') {
+        eMobile.style.display = 'block';
+        ePc.style.display = 'block';
+    }
+}
+
+function openEdit(id, title, genre, platform, rating, imageUrl, gameUrl, androidUrl, iosUrl) {
+    document.getElementById('editForm').action = '/admin/games/edit/' + id;
+    document.getElementById('eTitle').value = title;
+    document.getElementById('eGenre').value = genre;
+    document.getElementById('ePlatform').value = platform;
+    document.getElementById('eRating').value = rating;
+    document.getElementById('eImageUrl').value = imageUrl;
+    document.getElementById('eGameUrl').value = gameUrl;
+    document.getElementById('eAndroidUrl').value = androidUrl;
+    document.getElementById('eIosUrl').value = iosUrl;
+    toggleEditPlatform();
+    document.getElementById('editModal').classList.add('open');
+}
+
+function closeEdit() {
+    document.getElementById('editModal').classList.remove('open');
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEdit();
+});
+</script>
+
+</body>
+</html>

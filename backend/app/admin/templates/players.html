@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Players - GameHub Admin</title>
+
+    <link rel="stylesheet"
+          href="/admin/static/admin.css">
+
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🎮 GameHub
+        </div>
+
+        <nav>
+
+            <a href="/admin/">📊 Dashboard</a>
+
+            <a href="/admin/games">🎮 Games</a>
+
+            <a href="/admin/players"
+               class="active">
+                👥 Players
+            </a>
+
+            <a href="/admin/scores">📈 Scores</a>
+
+            <a href="/admin/leaderboard">
+                🏆 Leaderboard
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="content">
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>Players</h1>
+
+                <p>
+                    Registered GameHub players
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <section class="panel">
+
+            <h2>Players</h2>
+
+            <br>
+
+            <table style="width:100%; border-collapse:collapse;">
+
+                <thead>
+
+                    <tr>
+
+                        <th style="text-align:left;padding:12px;">
+                            ID
+                        </th>
+
+                        <th style="text-align:left;padding:12px;">
+                            Username
+                        </th>
+
+                        <th style="text-align:left;padding:12px;">
+                            Email
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for player in players %}
+
+                    <tr>
+
+                        <td style="padding:12px;">
+                            {{ player.id }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ player.username }}
+                        </td>
+
+                        <td style="padding:12px;">
+                            {{ player.email }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

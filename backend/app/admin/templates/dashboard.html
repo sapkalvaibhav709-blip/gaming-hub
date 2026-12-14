@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GameHub Admin</title>
+
+    <link rel="stylesheet"
+          href="/admin/static/admin.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            🎮 GameHub
+        </div>
+
+        <nav>
+
+            <a href="/admin/" class="active">
+                📊 Dashboard
+            </a>
+
+            <a href="/admin/games">
+                🎮 Games
+            </a>
+
+            <a href="/admin/players">
+                👥 Players
+            </a>
+
+            <a href="/admin/scores">
+                📈 Scores
+            </a>
+
+            <a href="/admin/leaderboard">
+                🏆 Leaderboard
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <main class="content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>GameHub administration panel</p>
+            </div>
+
+            <div class="admin-user">
+                👤 Admin
+            </div>
+
+        </header>
+
+
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="card-icon">
+                    🎮
+                </div>
+
+                <div>
+                    <p>Total Games</p>
+                    <h2>{{ total_games }}</h2>
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    👥
+                </div>
+
+                <div>
+                    <p>Total Players</p>
+                    <h2>{{ total_players }}</h2>
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    📈
+                </div>
+
+                <div>
+                    <p>Total Scores</p>
+                    <h2>{{ total_scores }}</h2>
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-icon">
+                    🏆
+                </div>
+
+                <div>
+                    <p>Leaderboard</p>
+                    <h2>Active</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>GameHub Administration</h2>
+
+                    <p>
+                        Manage games, players, scores and rankings.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="quick-actions">
+
+                <a href="/admin/games"
+                   class="action">
+
+                    <span>🎮</span>
+
+                    <div>
+                        <strong>Manage Games</strong>
+                        <small>
+                            Add and manage games
+                        </small>
+                    </div>
+
+                </a>
+
+
+                <a href="/admin/players"
+                   class="action">
+
+                    <span>👥</span>
+
+                    <div>
+                        <strong>Manage Players</strong>
+                        <small>
+                            View registered players
+                        </small>
+                    </div>
+
+                </a>
+
+
+                <a href="/admin/scores"
+                   class="action">
+
+                    <span>📊</span>
+
+                    <div>
+                        <strong>Manage Scores</strong>
+                        <small>
+                            Track player scores
+                        </small>
+                    </div>
+
+                </a>
+
+
+                <a href="/admin/leaderboard"
+                   class="action">
+
+                    <span>🏆</span>
+
+                    <div>
+                        <strong>Leaderboard</strong>
+                        <small>
+                            View top players
+                        </small>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

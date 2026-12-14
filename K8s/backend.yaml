@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Wait until the Cloud SQL proxy service accepts connections before starting the backend
+      initContainers:
+        - name: wait-for-cloud-sql-proxy
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z cloud-sql-proxy 5432; do echo waiting for cloud-sql-proxy; sleep 2; done"]
+      containers:
+        - name: backend
+          image: us-east1-docker.pkg.dev/study-sandbox-517009/gaming-app-backend/backend:v8
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: gamehub-secrets
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: gamehub-secrets
+                  key: REDIS_URL
+            - name: NVIDIA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nemotron-secret
+                  key: NVIDIA_API_KEY
+            - name: LLM_BASE_URL
+              value: "https://openrouter.ai/api/v1"
+            - name: LLM_MODEL
+              value: "nvidia/nemotron-3-nano-30b-a3b:free"
+            # Set to your frontend URL after you know its external IP, e.g. http://34.x.x.x
+            - name: CORS_ORIGINS
+              value: "*"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  type: LoadBalancer        # public IP, so the browser can reach the API
+  selector:
+    app: backend
+  ports:
+    - port: 80              # public port
+      targetPort: 8000      # container port
